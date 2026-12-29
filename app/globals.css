@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 213 31% 94%;
+    --foreground: 216 50% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 216 50% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 50% 12%;
+
+    --primary: 24 94% 50%;
+    --primary-foreground: 214 58% 10%;
+
+    --primary-deep: 22 100% 36%;
+    --primary-tint: 26 100% 94%;
+
+    --secondary: 215 55% 15%;
+    --secondary-foreground: 0 0% 100%;
+
+    --navy-deep: 214 58% 10%;
+    --navy-soft: 213 48% 22%;
+    --navy-line: 213 40% 29%;
+
+    --muted: 213 31% 94%;
+    --muted-foreground: 216 20% 40%;
+
+    --accent: 216 38% 97%;
+    --accent-foreground: 216 50% 12%;
+
+    --destructive: 3 67% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-tint: 5 74% 94%;
+
+    --success: 157 70% 26%;
+    --success-tint: 152 42% 91%;
+
+    --warning: 35 90% 30%;
+    --warning-tint: 43 90% 90%;
+
+    --border: 213 29% 87%;
+    --input: 213 29% 87%;
+    --ring: 24 94% 50%;
+
+    --panel: 216 38% 97%;
+
+    --radius: 0.5rem;
+    --radius-sm: 0.375rem;
+    --radius-lg: 0.75rem;
+    --radius-full: 9999px;
+
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 40px;
+    --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03), 0 1px 3px 0 rgb(0 0 0 / 0.06);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    --shadow-lg: 0 12px 28px -14px rgba(17,35,59,.35);
+
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 350ms;
+
+    --chart-1: 24 94% 50%;
+    --chart-2: 215 55% 15%;
+    --chart-3: 207 44% 53%;
+    --chart-4: 173 58% 39%;
+    --chart-5: 43 74% 56%;
+  }
+
+  .dark {
+    --background: 215 55% 9%;
+    --foreground: 215 38% 94%;
+
+    --card: 215 53% 15%;
+    --card-foreground: 215 38% 94%;
+
+    --popover: 214 52% 19%;
+    --popover-foreground: 215 38% 94%;
+
+    --primary: 24 94% 54%;
+    --primary-foreground: 214 58% 10%;
+
+    --primary-deep: 24 100% 67%;
+    --primary-tint: 22 60% 17%;
+
+    --secondary: 214 58% 10%;
+    --secondary-foreground: 215 38% 94%;
+
+    --navy-deep: 215 62% 7%;
+    --navy-soft: 213 48% 20%;
+    --navy-line: 213 42% 24%;
+
+    --muted: 214 45% 19%;
+    --muted-foreground: 213 27% 70%;
+
+    --accent: 214 45% 21%;
+    --accent-foreground: 215 38% 94%;
+
+    --destructive: 5 100% 75%;
+    --destructive-foreground: 214 58% 10%;
+    --destructive-tint: 357 41% 19%;
+
+    --success: 155 52% 58%;
+    --success-tint: 163 51% 15%;
+
+    --warning: 43 85% 66%;
+    --warning-tint: 38 50% 17%;
+
+    --border: 213 42% 26%;
+    --input: 213 42% 26%;
+    --ring: 24 94% 54%;
+
+    --panel: 215 55% 12%;
+
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.15), 0 1px 2px -1px rgb(0 0 0 / 0.15);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 2px 4px -2px rgb(0 0 0 / 0.15);
+    --shadow-lg: 0 12px 28px -14px rgba(11,24,41,.5);
+
+    --chart-1: 24 94% 55%;
+    --chart-2: 213 44% 65%;
+    --chart-3: 207 44% 53%;
+    --chart-4: 173 58% 50%;
+    --chart-5: 43 85% 60%;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+    color: hsl(var(--primary));
+  }
+
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  *:hover { scrollbar-color: hsl(var(--border)) transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background-color: transparent; }
+  ::-webkit-scrollbar-thumb { background-color: transparent; border-radius: 9999px; }
+  :hover::-webkit-scrollbar-thumb { background-color: hsl(var(--border)); }
+  ::-webkit-scrollbar-thumb:hover { background-color: hsl(var(--muted-foreground) / 0.5); }
+}
+
+@layer utilities {
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .hero-gradient {
+    background:
+      radial-gradient(ellipse 60% 50% at 50% -10%, hsl(24 94% 50% / 0.08), transparent),
+      radial-gradient(ellipse 40% 40% at 80% 0%, hsl(215 55% 15% / 0.12), transparent),
+      radial-gradient(ellipse 40% 30% at 20% 10%, hsl(215 55% 15% / 0.06), transparent);
+  }
+}

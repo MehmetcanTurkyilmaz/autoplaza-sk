@@ -1,0 +1,419 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/autoplaza_sk/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  DEALER
+  ADMIN
+}
+
+enum SubscriptionPlan {
+  STARTER
+  BUSINESS
+  PREMIUM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  INACTIVE
+  REMOVED
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  LPG
+  CNG
+  HYBRID
+  ELECTRIC
+  OTHER
+}
+
+enum TransmissionType {
+  MANUAL
+  AUTOMATIC
+  SEMI_AUTOMATIC
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  phone         String?
+  cityId        String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  stripeCustomerId String?
+  companyName      String?
+
+  city          City?     @relation(fields: [cityId], references: [id])
+  accounts      Account[]
+  sessions      Session[]
+  listings      Listing[]
+  favorites     Favorite[]
+  sentMessages  Message[] @relation("SentMessages")
+  convAsBuyer   Conversation[] @relation("BuyerConv")
+  convAsSeller  Conversation[] @relation("SellerConv")
+  reports       Report[]
+  subscription  Subscription?
+  adCampaigns   AdCampaign[] @relation("AdvertiserCampaigns")
+
+  @@index([cityId])
+  @@index([role])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  plan                 SubscriptionPlan
+  status               SubscriptionStatus @default(ACTIVE)
+  stripeSubscriptionId String?            @unique
+  stripePriceId        String?
+  currentPeriodEnd     DateTime?
+  maxListings          Int                @default(20)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BannerAd {
+  id          String   @id @default(cuid())
+  position    String   // header, sidebar, listing_between
+  imageUrl    String
+  linkUrl     String
+  altText     String?
+  isActive    Boolean  @default(true)
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([position, isActive])
+}
+
+model AdNetworkSetting {
+  id               String   @id @default(cuid())
+  network          String   @default("ADSENSE") // ADSENSE, ADSTERRA, PROPELLERADS, EZOIC, CUSTOM
+  publisherId      String?
+  scriptSnippet    String?
+  isEnabled        Boolean  @default(false)
+  autoAdsEnabled   Boolean  @default(false)
+  headerSlotId     String?
+  sidebarSlotId    String?
+  inlineSlotId     String?
+  adsTxtContent    String?
+  updatedAt        DateTime @updatedAt
+}
+
+model Category {
+  id        String @id @default(cuid())
+  slug      String @unique
+  nameSk    String
+  nameEn    String
+  icon      String?
+  sortOrder Int    @default(0)
+
+  listings  Listing[]
+  makes     MakeCategoryLink[]
+}
+
+model MakeCategoryLink {
+  id         String   @id @default(cuid())
+  makeId     String
+  categoryId String
+
+  make       Make     @relation(fields: [makeId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([makeId, categoryId])
+  @@index([categoryId])
+  @@index([makeId])
+}
+
+model Make {
+  id   String @id @default(cuid())
+  name String @unique
+
+  models     Model[]
+  listings   Listing[]
+  categories MakeCategoryLink[]
+}
+
+model Model {
+  id     String @id @default(cuid())
+  name   String
+  makeId String
+
+  make     Make      @relation(fields: [makeId], references: [id], onDelete: Cascade)
+  listings Listing[]
+
+  @@unique([name, makeId])
+  @@index([makeId])
+}
+
+model City {
+  id   String @id @default(cuid())
+  name String @unique
+
+  users    User[]
+  listings Listing[]
+}
+
+model Listing {
+  id              String          @id @default(cuid())
+  title           String
+  description     String?
+  price           Float
+  year            Int
+  mileage         Int
+  fuelType        FuelType
+  transmission    TransmissionType
+  engineSize      Int?
+  power           Int?
+  bodyType        String?
+  color           String?
+  doors           Int?
+  seats           Int?
+  damaged         Boolean         @default(false)
+  firstRegCountry String?
+  stkValidUntil   DateTime?
+  status          ListingStatus   @default(ACTIVE)
+  viewCount       Int             @default(0)
+  promoted        Boolean         @default(false)
+  promotedUntil   DateTime?
+  promotionType   String?         // top, highlight
+
+  categoryId String
+  makeId     String
+  modelId    String
+  cityId     String
+  userId     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  category      Category       @relation(fields: [categoryId], references: [id])
+  make          Make           @relation(fields: [makeId], references: [id])
+  model         Model          @relation(fields: [modelId], references: [id])
+  city          City           @relation(fields: [cityId], references: [id])
+  user          User           @relation(fields: [userId], references: [id])
+  images        ListingImage[]
+  favorites     Favorite[]
+  conversations Conversation[]
+  reports       Report[]
+  adCampaigns   AdCampaign[]
+
+  @@index([categoryId])
+  @@index([makeId])
+  @@index([modelId])
+  @@index([cityId])
+  @@index([userId])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([status, price])
+  @@index([fuelType])
+  @@index([transmission])
+  @@index([year])
+}
+
+model ListingImage {
+  id               String  @id @default(cuid())
+  cloudStoragePath String
+  isPublic         Boolean @default(true)
+  isCover          Boolean @default(false)
+  sortOrder        Int     @default(0)
+  listingId        String
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  listingId String
+  buyerId   String
+  sellerId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listing  Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer    User      @relation("BuyerConv", fields: [buyerId], references: [id])
+  seller   User      @relation("SellerConv", fields: [sellerId], references: [id])
+  messages Message[]
+
+  @@unique([listingId, buyerId])
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([listingId])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  content        String
+  isRead         Boolean  @default(false)
+  conversationId String
+  senderId       String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  listingId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId])
+  @@index([listingId])
+}
+
+model AdCampaign {
+  id              String   @id @default(cuid())
+  name            String
+  advertiserName  String
+  advertiserEmail String
+  type            String   // BANNER_HEADER, BANNER_INLINE, SPONSORED_LISTING
+  imageUrl        String?
+  linkUrl         String?
+  listingId       String?
+  status          String   @default("PENDING") // PENDING, ACTIVE, PAUSED, EXPIRED, REJECTED
+  startDate       DateTime?
+  endDate         DateTime?
+  impressions     Int      @default(0)
+  clicks          Int      @default(0)
+  package         String?  // STARTER, BUSINESS, PREMIUM, CUSTOM
+  priceEur        Float?   @default(0)
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Payment tracking (Stripe)
+  advertiserUserId      String?
+  paymentStatus         String?   @default("unpaid") // unpaid, paid, failed, refunded
+  currency              String?   @default("eur")
+  stripeCustomerId      String?
+  stripeSessionId       String?
+  stripePaymentIntentId String?
+  paidAt                DateTime?
+  renewalRequested      Boolean   @default(false)
+
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  advertiser User?    @relation("AdvertiserCampaigns", fields: [advertiserUserId], references: [id], onDelete: SetNull)
+
+  @@index([status, type])
+  @@index([startDate, endDate])
+  @@index([advertiserUserId])
+  @@index([stripeSessionId])
+}
+
+model WebhookEvent {
+  id        String   @id // Stripe event id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model AdInquiry {
+  id          String   @id @default(cuid())
+  companyName String
+  contactName String
+  email       String
+  phone       String?
+  package     String?  // STARTER, BUSINESS, PREMIUM, CUSTOM
+  message     String
+  status      String   @default("NEW") // NEW, CONTACTED, CLOSED
+  createdAt   DateTime @default(now())
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reason     String
+  status     ReportStatus @default(PENDING)
+  listingId  String
+  reporterId String
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter User    @relation(fields: [reporterId], references: [id])
+
+  @@index([listingId])
+  @@index([reporterId])
+  @@index([status])
+}
